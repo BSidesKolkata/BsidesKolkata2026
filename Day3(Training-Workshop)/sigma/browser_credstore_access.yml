@@ -1,0 +1,31 @@
+﻿title: Browser Credential Store Read By Non-Browser Process
+id: 9a4d2b71-6e8c-4f13-b5a0-8c7d3e1f2a94
+status: experimental
+description: Object-access audit shows a process other than the browser opening Chromium credential or cookie stores.
+author: ClickFix workshop
+date: 2026-11-28
+tags:
+  - attack.credential_access
+  - attack.t1555.003
+  - attack.t1539
+logsource:
+  product: windows
+  service: security
+  definition: Requires a SACL (read auditing) on browser User Data folders
+detection:
+  selection:
+    EventID: 4663
+    ObjectName|contains:
+      - '\User Data\Default\Login Data'
+      - '\User Data\Default\Network\Cookies'
+      - '\User Data\Local State'
+  filter_browsers:
+    ProcessName|endswith:
+      - '\chrome.exe'
+      - '\msedge.exe'
+      - '\firefox.exe'
+      - '\brave.exe'
+  condition: selection and not filter_browsers
+falsepositives:
+  - Backup or password-manager migration tools
+level: high
